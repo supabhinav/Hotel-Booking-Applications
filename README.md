@@ -1,251 +1,101 @@
 # Hotel Booking Application
 
-## Overview
+A full-stack hotel booking system. Guests can search for rooms, book them and manage their bookings. Administrators manage rooms and see every booking.
 
-A full-stack hotel booking and management system built with **React.js** on the frontend and **Spring Boot** on the backend.
+**Stack:** React, Vite, Bootstrap, Spring Boot 3, Spring Security with JWT, Spring Data JPA, MySQL
 
-The application provides separate functionality for **Users** and **Administrators**, allowing users to manage their hotel reservations while administrators manage rooms and bookings.
+## Features
 
-## Key Features
+**Guests**
+- Register and log in
+- Browse rooms, filter by type, and search for available rooms by date
+- Book a room and look up a booking by confirmation code
+- See booking history and cancel bookings
 
-### User Features
+**Administrators**
+- Add, edit and delete rooms, with photos
+- View all bookings
+- Manage user roles
 
-* User registration and login
-* Browse available rooms
-* Book a room
-* View personal booking history
-* Cancel bookings
-
-### Admin Features
-
-* Admin authentication
-* View all bookings
-* Manage hotel rooms
-* Add new rooms
-* Update room information
-* Delete rooms
-* Manage booking records
-
-## Technology Stack
-
-### Frontend
-
-* React.js
-* Redux
-* Axios
-* JavaScript
-* HTML5
-* CSS3
-
-### Backend
-
-* Java
-* Spring Boot
-* Spring Security
-* Spring Data JPA
-* Hibernate
-
-### Database
-
-* MySQL
-
-## Application Architecture
+## Architecture
 
 ```text
-React.js Frontend
-       |
-       | REST API
-       ↓
-Spring Boot Backend
-       |
-       | JPA / Hibernate
-       ↓
-     MySQL
+React (Vite) --REST + JWT--> Spring Boot --JPA--> MySQL
 ```
 
-## Project Structure
+## Run it locally
 
-```text
-Hotel-Booking-Applications/
-│
-├── frontend/
-│   └── Hotel-booking-application/
-│
-├── backend/
-│   └── HotelBookingApplication/
-│
-└── README.md
-```
+You need Java 17, Node.js and MySQL.
 
-## Prerequisites
-
-Before running the application, make sure you have installed:
-
-* Node.js
-* npm
-* Java JDK 11 or later
-* MySQL
-* Maven
-
-## Installation and Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/supabhinav/Hotel-Booking-Applications.git
-cd Hotel-Booking-Applications
-```
-
-### 2. Configure MySQL
-
-Create a MySQL database for the application.
+**1. Create the database**
 
 ```sql
-CREATE DATABASE hotel_booking;
+CREATE DATABASE hotelbooking;
 ```
 
-Configure the database connection in:
+**2. Configure the backend**
 
-```text
-backend/HotelBookingApplication/src/main/resources/application.properties
-```
-
-Example:
+In `backend/HotelBookingApplication/src/main/resources/application.properties`, set your own values for:
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/hotel_booking
 spring.datasource.username=your_username
 spring.datasource.password=your_password
-
-spring.jpa.hibernate.ddl-auto=update
+auth.token.jwtSecret=your_base64_secret
 ```
 
-**Do not commit your actual database password to GitHub.**
+Don't commit real credentials.
 
-### 3. Start the Backend
-
-Navigate to the backend directory:
+**3. Start the backend**
 
 ```bash
 cd backend/HotelBookingApplication
+./mvnw spring-boot:run          # Windows: .\mvnw.cmd spring-boot:run
 ```
 
-Build the application:
+It runs on http://localhost:8080 and creates the tables on first start. Registration expects a role named `ROLE_USER` to exist in the database, so add it before creating the first account.
 
-```bash
-./mvnw clean install
-```
-
-Start the Spring Boot server:
-
-```bash
-./mvnw spring-boot:run
-```
-
-On Windows, you can use:
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-### 4. Start the Frontend
-
-Open another terminal and navigate to:
+**4. Start the frontend**
 
 ```bash
 cd frontend/Hotel-booking-application
-```
-
-Install the required dependencies:
-
-```bash
 npm install
-```
-
-Start the React development server:
-
-```bash
-npm start
-```
-
-The frontend will then be available through the local development server.
-
-## User Workflow
-
-```text
-Register / Login
-       ↓
-Browse Rooms
-       ↓
-Select Room
-       ↓
-Create Booking
-       ↓
-View Booking
-       ↓
-Cancel Booking
-```
-
-## Admin Workflow
-
-```text
-Admin Login
-     ↓
-Admin Dashboard
-     ↓
-Manage Rooms
-     ↓
-Manage Bookings
-     ↓
-Update / Delete Records
+npm run dev                     # http://localhost:5173
 ```
 
 ## API
 
-The backend exposes REST APIs for user and administrative operations.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/auth/register-user` | Create an account |
+| POST | `/auth/login` | Log in and get a token |
+| GET | `/rooms/all-rooms` | List rooms |
+| GET | `/rooms/available-rooms` | Find rooms available for given dates |
+| GET | `/rooms/room/{roomId}` | Get one room |
+| GET | `/rooms/room/types` | List room types |
+| POST | `/rooms/add/new-room` | Add a room (admin) |
+| PUT | `/rooms/update/{roomId}` | Update a room (admin) |
+| DELETE | `/rooms/delete/room/{roomId}` | Delete a room (admin) |
+| POST | `/bookings/room/{roomId}/booking` | Book a room |
+| GET | `/bookings/confirmation/{confirmationCode}` | Find a booking |
+| GET | `/bookings/user/{email}/bookings` | List a user's bookings |
+| DELETE | `/bookings/booking/{bookingId}/delete` | Cancel a booking |
+| GET | `/bookings/all-bookings` | List all bookings (admin) |
 
-### User Operations
+There are also endpoints for users (`/users`) and roles (`/roles`).
+
+## Project structure
 
 ```text
-POST   /api/user/bookings
-GET    /api/user/bookings
+backend/HotelBookingApplication/        Spring Boot API
+frontend/Hotel-booking-application/     React app
 ```
 
-### Admin Operations
+## Possible next steps
 
-```text
-GET    /api/admin/bookings
-DELETE /api/admin/bookings/{bookingId}
-
-POST   /api/admin/rooms
-PUT    /api/admin/rooms/{roomId}
-DELETE /api/admin/rooms/{roomId}
-```
-
-> API paths may vary depending on the current backend implementation.
-
-## Future Enhancements
-
-Some possible improvements include:
-
-* Hotel and room search
-* Advanced room filtering
-* Room availability validation
-* Online payment integration
-* Email booking notifications
-* Booking status tracking
-* Admin analytics dashboard
-* Improved responsive UI
+- Online payments
+- Email confirmations
+- Booking statistics for administrators
 
 ## Author
 
-**Abhinav Jha**
-
-M.Tech Computer Science and Engineering
-NIT Silchar
-
----
-
-## License
-
-This project is intended for educational and development purposes.
+Abhinav Jha, M.Tech CSE, NIT Silchar · [GitHub](https://github.com/supabhinav)
