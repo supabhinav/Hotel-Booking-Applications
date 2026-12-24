@@ -1,20 +1,20 @@
 package com.avin.HotelBookingApplication.service;
 
-import java.util.List;
-
 import com.avin.HotelBookingApplication.model.Role;
-import com.avin.HotelBookingApplication.model.User;
+import com.avin.HotelBookingApplication.response.UserResponse;
 
-
+import java.util.List;
 
 public interface IRoleService {
     List<Role> getRoles();
+
     Role createRole(Role theRole);
 
     void deleteRole(Long id);
-    Role findByName(String name);
 
-    User removeUserFromRole(Long userId, Long roleId);
-    User assignRoleToUser(Long userId, Long roleId);
+    UserResponse removeUserFromRole(Long userId, Long roleId);
+
+    UserResponse assignRoleToUser(Long userId, Long roleId);
+
     Role removeAllUsersFromRole(Long roleId);
 }

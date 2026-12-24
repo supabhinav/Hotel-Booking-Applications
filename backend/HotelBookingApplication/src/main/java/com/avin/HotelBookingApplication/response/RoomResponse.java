@@ -1,37 +1,23 @@
 package com.avin.HotelBookingApplication.response;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.tomcat.util.codec.binary.Base64;
 
 import java.math.BigDecimal;
-import java.util.List;
 
-
+/** A room as guests see it. Bookings are left out so other guests' details are never exposed. */
 @Data
 @NoArgsConstructor
+@AllArgsConstructor
 public class RoomResponse {
     private Long id;
     private String roomType;
     private BigDecimal roomPrice;
-    private boolean isBooked;
+    /** Base64-encoded photo, or null when the room has none. */
     private String photo;
-    private List<BookingResponse>bookings;
 
     public RoomResponse(Long id, String roomType, BigDecimal roomPrice) {
-        this.id = id;
-        this.roomType = roomType;
-        this.roomPrice = roomPrice;
+        this(id, roomType, roomPrice, null);
     }
-
-    public RoomResponse(Long id, String roomType, BigDecimal roomPrice, boolean isBooked,
-                        byte[] photoBytes , List<BookingResponse> bookings) {
-        this.id = id;
-        this.roomType = roomType;
-        this.roomPrice = roomPrice;
-        this.isBooked = isBooked;
-        this.photo = photoBytes != null ? Base64.encodeBase64String(photoBytes) : null;
-       this.bookings = bookings;
-    }
-
 }

@@ -1,14 +1,16 @@
 package com.avin.HotelBookingApplication.service;
 
+import com.avin.HotelBookingApplication.request.RegisterRequest;
+import com.avin.HotelBookingApplication.response.UserResponse;
+
 import java.util.List;
 
-import com.avin.HotelBookingApplication.model.User;
-
-
-
 public interface IUserService {
-    User registerUser(User user);
-    List<User> getUsers();
+    UserResponse registerUser(RegisterRequest request);
+
+    List<UserResponse> getUsers();
+
+    UserResponse getUser(String email);
+
     void deleteUser(String email);
-    User getUser(String email);
 }

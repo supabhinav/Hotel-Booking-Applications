@@ -1,21 +1,15 @@
 package com.avin.HotelBookingApplication.controller;
 
-
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.web.bind.annotation.*;
-
-import com.avin.HotelBookingApplication.model.User;
+import com.avin.HotelBookingApplication.response.UserResponse;
 import com.avin.HotelBookingApplication.service.IUserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-
+/** Users can read or delete only their own account; admins can do this for anyone (checked in the service). */
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
@@ -23,36 +17,19 @@ public class UserController {
     private final IUserService userService;
 
     @GetMapping("/all")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<List<User>> getUsers() {
-
-        return new ResponseEntity<>(userService.getUsers(), HttpStatus.FOUND);
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserResponse> getUsers() {
+        return userService.getUsers();
     }
 
     @GetMapping("/{email}")
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
-    public ResponseEntity<?> getUserByEmail(@PathVariable("email") String email) {
-        try {
-            User theUser = userService.getUser(email);
-            return ResponseEntity.ok(theUser);
-        } catch (UsernameNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error fetching user");
-        }
+    public UserResponse getUserByEmail(@PathVariable String email) {
+        return userService.getUser(email);
     }
 
-    @DeleteMapping("/delete/{userId}")
-    @PreAuthorize("hasRole('ROLE_ADMIN') or (hasRole('ROLE_USER') and #email == principal.username)")
-    public ResponseEntity<String> deleteUser(@PathVariable("userId") String email) {
-        try {
-            userService.deleteUser(email);
-            return ResponseEntity.ok("User deleted successfully");
-        } catch (UsernameNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error deleting user: " + e.getMessage());
-        }
+    @DeleteMapping("/delete/{email}")
+    public ResponseEntity<Void> deleteUser(@PathVariable String email) {
+        userService.deleteUser(email);
+        return ResponseEntity.noContent().build();
     }
 }

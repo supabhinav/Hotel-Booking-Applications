@@ -1,90 +1,76 @@
-import React, { useContext, useState } from "react"
-import { NavLink, Link } from "react-router-dom"
-import Logout from "../auth/Logout"
-
+import { Container, Nav, Navbar, NavDropdown } from "react-bootstrap"
+import { Link, NavLink, useNavigate } from "react-router-dom"
+import { FaUserCircle } from "react-icons/fa"
+import { useAuth } from "../../auth/useAuth"
 
 const NavBar = () => {
-	const [showAccount, setShowAccount] = useState(false)
+	const { user, isAdmin, logout } = useAuth()
+	const navigate = useNavigate()
 
-	const handleAccountClick = () => {
-		setShowAccount(!showAccount)
+	const handleLogout = () => {
+		logout()
+		navigate("/", { state: { toast: "You have been logged out." } })
 	}
 
-	const isLoggedIn = localStorage.getItem("token")
-	const userRole = localStorage.getItem("userRole")
-
 	return (
-		<nav className="navbar navbar-expand-lg bg-body-tertiary px-5 shadow mt-5 sticky-top">
-			<div className="container-fluid">
-				<Link to={"/"} className="navbar-brand">
-					<span className="hotel-color">Luminous Haven Hotel</span>
-				</Link>
-
-				<button
-					className="navbar-toggler"
-					type="button"
-					data-bs-toggle="collapse"
-					data-bs-target="#navbarScroll"
-					aria-controls="navbarScroll"
-					aria-expanded="false"
-					aria-label="Toggle navigation">
-					<span className="navbar-toggler-icon"></span>
-				</button>
-
-				<div className="collapse navbar-collapse" id="navbarScroll">
-					<ul className="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll">
-						<li className="nav-item">
-							<NavLink className="nav-link" aria-current="page" to={"/browse-all-rooms"}>
-								Browse all rooms
-							</NavLink>
-						</li>
-
-						{isLoggedIn && userRole === "ROLE_ADMIN" && (
-							<li className="nav-item">
-								<NavLink className="nav-link" aria-current="page" to={"/admin"}>
-									Admin
-								</NavLink>
-							</li>
+		<Navbar expand="lg" sticky="top" className="lh-nav py-2" collapseOnSelect>
+			<Container>
+				<Navbar.Brand as={Link} to="/">
+					<span className="brand-mark">L</span>
+					Luminous Haven
+				</Navbar.Brand>
+				<Navbar.Toggle aria-controls="main-nav" />
+				<Navbar.Collapse id="main-nav">
+					<Nav className="me-auto ms-lg-4 gap-lg-1">
+						<Nav.Link as={NavLink} to="/" end eventKey="home">
+							Home
+						</Nav.Link>
+						<Nav.Link as={NavLink} to="/rooms" eventKey="rooms">
+							Rooms
+						</Nav.Link>
+						<Nav.Link as={NavLink} to="/find-booking" eventKey="find">
+							Find booking
+						</Nav.Link>
+						{isAdmin && (
+							<Nav.Link as={NavLink} to="/admin" eventKey="admin">
+								Admin
+							</Nav.Link>
 						)}
-					</ul>
-
-					<ul className="d-flex navbar-nav">
-						<li className="nav-item">
-							<NavLink className="nav-link" to={"/find-booking"}>
-								Find my booking
-							</NavLink>
-						</li>
-
-						<li className="nav-item dropdown">
-							<a
-								className={`nav-link dropdown-toggle ${showAccount ? "show" : ""}`}
-								href="#"
-								role="button"
-								data-bs-toggle="dropdown"
-								aria-expanded="false"
-								onClick={handleAccountClick}>
-								{" "}
-								Account
-							</a>
-
-							<ul
-								className={`dropdown-menu ${showAccount ? "show" : ""}`}
-								aria-labelledby="navbarDropdown">
-								{isLoggedIn ? (
-									<Logout />
-								) : (
-									<li>
-										<Link className="dropdown-item" to={"/login"}>
-											Login
-										</Link>
-									</li>
+					</Nav>
+					<Nav className="align-items-lg-center gap-2">
+						{user ? (
+							<NavDropdown
+								align="end"
+								title={
+									<span className="d-inline-flex align-items-center gap-2">
+										<FaUserCircle size={20} /> {user.email}
+									</span>
+								}>
+								<NavDropdown.Item as={Link} to="/profile">
+									My bookings & profile
+								</NavDropdown.Item>
+								{isAdmin && (
+									<NavDropdown.Item as={Link} to="/admin">
+										Admin dashboard
+									</NavDropdown.Item>
 								)}
-							</ul>
-						</li>
-					</ul>
-				</div>
-			</div>
-		</nav>
+								<NavDropdown.Divider />
+								<NavDropdown.Item onClick={handleLogout}>Log out</NavDropdown.Item>
+							</NavDropdown>
+						) : (
+							<>
+								<Nav.Link as={NavLink} to="/login" eventKey="login">
+									Log in
+								</Nav.Link>
+								<Link to="/register" className="btn btn-navy btn-sm">
+									Create account
+								</Link>
+							</>
+						)}
+					</Nav>
+				</Navbar.Collapse>
+			</Container>
+		</Navbar>
 	)
 }
 

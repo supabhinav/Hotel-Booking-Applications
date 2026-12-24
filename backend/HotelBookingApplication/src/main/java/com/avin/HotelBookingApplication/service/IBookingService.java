@@ -1,21 +1,18 @@
 package com.avin.HotelBookingApplication.service;
 
+import com.avin.HotelBookingApplication.request.BookingRequest;
+import com.avin.HotelBookingApplication.response.BookingResponse;
+
 import java.util.List;
 
-import com.avin.HotelBookingApplication.model.BookedRoom;
-
-
-
 public interface IBookingService {
+    BookingResponse saveBooking(Long roomId, BookingRequest request, String guestEmail);
+
     void cancelBooking(Long bookingId);
 
-    List<BookedRoom> getAllBookingsByRoomId(Long roomId);
+    BookingResponse findByBookingConfirmationCode(String confirmationCode);
 
-    String saveBooking(Long roomId, BookedRoom bookingRequest);
+    List<BookingResponse> getAllBookings();
 
-    BookedRoom findByBookingConfirmationCode(String confirmationCode);
-
-    List<BookedRoom> getAllBookings();
-
-    List<BookedRoom> getBookingsByUserEmail(String email);
+    List<BookingResponse> getBookingsByUserEmail(String email);
 }

@@ -1,0 +1,7 @@
+* text=auto
+mvnw text eol=lf
+*.sh text eol=lf
+maven-wrapper.properties text eol=lf
+mvnw.cmd text eol=crlf
+*.jpg binary
+*.png binary

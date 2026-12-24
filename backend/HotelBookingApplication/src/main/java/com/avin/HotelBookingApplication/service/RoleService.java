@@ -1,19 +1,18 @@
 package com.avin.HotelBookingApplication.service;
 
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.stereotype.Service;
-
+import com.avin.HotelBookingApplication.exception.ResourceNotFoundException;
 import com.avin.HotelBookingApplication.exception.RoleAlreadyExistException;
 import com.avin.HotelBookingApplication.exception.UserAlreadyExistsException;
 import com.avin.HotelBookingApplication.model.Role;
 import com.avin.HotelBookingApplication.model.User;
 import com.avin.HotelBookingApplication.repository.RoleRepository;
 import com.avin.HotelBookingApplication.repository.UserRepository;
+import com.avin.HotelBookingApplication.response.UserResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
-
 
 @Service
 @RequiredArgsConstructor
@@ -27,57 +26,64 @@ public class RoleService implements IRoleService {
     }
 
     @Override
+    @Transactional
     public Role createRole(Role theRole) {
-        String roleName = "ROLE_"+theRole.getName().toUpperCase();
-        Role role = new Role(roleName);
-        if (roleRepository.existsByName(roleName)){
-            throw new RoleAlreadyExistException(theRole.getName()+" role already exists");
+        String name = theRole.getName().trim().toUpperCase();
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("Role name is required");
         }
+        String roleName = name.startsWith("ROLE_") ? name : "ROLE_" + name;
+        if (roleRepository.existsByName(roleName)) {
+            throw new RoleAlreadyExistException(roleName + " already exists");
+        }
+        return roleRepository.save(new Role(roleName));
+    }
+
+    @Override
+    @Transactional
+    public void deleteRole(Long roleId) {
+        Role role = findRole(roleId);
+        role.removeAllUsersFromRole();
+        roleRepository.delete(role);
+    }
+
+    @Override
+    @Transactional
+    public UserResponse removeUserFromRole(Long userId, Long roleId) {
+        User user = findUser(userId);
+        Role role = findRole(roleId);
+        if (!user.getRoles().contains(role)) {
+            throw new ResourceNotFoundException("User does not have the " + role.getName() + " role");
+        }
+        role.removeUserFromRole(user);
+        return UserResponse.from(userRepository.save(user));
+    }
+
+    @Override
+    @Transactional
+    public UserResponse assignRoleToUser(Long userId, Long roleId) {
+        User user = findUser(userId);
+        Role role = findRole(roleId);
+        if (user.getRoles().contains(role)) {
+            throw new UserAlreadyExistsException(user.getEmail() + " already has the " + role.getName() + " role");
+        }
+        role.assignRoleToUser(user);
+        return UserResponse.from(userRepository.save(user));
+    }
+
+    @Override
+    @Transactional
+    public Role removeAllUsersFromRole(Long roleId) {
+        Role role = findRole(roleId);
+        role.removeAllUsersFromRole();
         return roleRepository.save(role);
     }
 
-    @Override
-    public void deleteRole(Long roleId) {
-        this.removeAllUsersFromRole(roleId);
-        roleRepository.deleteById(roleId);
+    private Role findRole(Long roleId) {
+        return roleRepository.findById(roleId).orElseThrow(() -> new ResourceNotFoundException("Role not found"));
     }
 
-    @Override
-    public Role findByName(String name) {
-        return roleRepository.findByName(name).get();
-    }
-
-    @Override
-    public User removeUserFromRole(Long userId, Long roleId) {
-        Optional<User> user = userRepository.findById(userId);
-        Optional<Role>  role = roleRepository.findById(roleId);
-        if (role.isPresent() && role.get().getUsers().contains(user.get())){
-            role.get().removeUserFromRole(user.get());
-            roleRepository.save(role.get());
-            return user.get();
-        }
-        throw new UsernameNotFoundException("User not found");
-    }
-
-    @Override
-    public User assignRoleToUser(Long userId, Long roleId) {
-        Optional<User> user = userRepository.findById(userId);
-        Optional<Role>  role = roleRepository.findById(roleId);
-        if (user.isPresent() && user.get().getRoles().contains(role.get())){
-            throw new UserAlreadyExistsException(
-                    user.get().getFirstName()+ " is already assigned to the" + role.get().getName()+ " role");
-        }
-        if (role.isPresent()){
-            role.get().assignRoleToUser(user.get());
-            roleRepository.save(role.get());
-        }
-        return user.get();
-    }
-
-    @Override
-    public Role removeAllUsersFromRole(Long roleId) {
-        Optional<Role> role = roleRepository.findById(roleId);
-        role.ifPresent(Role::removeAllUsersFromRole);
-        return roleRepository.save(role.get());
+    private User findUser(Long userId) {
+        return userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 }
