@@ -2,6 +2,8 @@
 
 A full-stack hotel booking system. Guests search for rooms by date, book them and manage their stays. Administrators manage rooms and bookings from a dashboard.
 
+**Live demo:** https://luminous-haven.vercel.app. Sign in as guest `guest@demo.com` / `Guest12345` or admin `admin@demo.com` / `Admin12345`. The API runs on Render's free plan and sleeps when idle, so the first request can take about a minute. The sample data resets whenever the API restarts.
+
 **Stack:** React 18, Vite, React Bootstrap, Spring Boot 3.3, Spring Security (JWT), Spring Data JPA, MySQL (H2 for tests and the demo)
 
 ## Screenshots
