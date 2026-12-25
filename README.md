@@ -4,6 +4,20 @@ A full-stack hotel booking system. Guests search for rooms by date, book them an
 
 **Stack:** React 18, Vite, React Bootstrap, Spring Boot 3.3, Spring Security (JWT), Spring Data JPA, MySQL (H2 for tests and the demo)
 
+## Screenshots
+
+![Home page with the availability search](docs/screenshots/home.png)
+
+| Search results | Guest profile |
+|---|---|
+| ![Rooms available for the chosen dates](docs/screenshots/rooms.png) | ![A guest's upcoming and past bookings](docs/screenshots/profile.png) |
+
+| Admin dashboard | Admin bookings |
+|---|---|
+| ![Occupancy, revenue and next arrivals](docs/screenshots/admin-dashboard.png) | ![All bookings with status, search and date filters](docs/screenshots/admin-bookings.png) |
+
+![Admin room inventory](docs/screenshots/admin-rooms.png)
+
 ## Features
 
 **Guests**
