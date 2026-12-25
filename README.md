@@ -99,6 +99,14 @@ The demo data is reset every time the backend restarts.
 ALTER TABLE room DROP COLUMN is_booked;
 ```
 
+## Deploy for free (demo data)
+
+The backend runs on [Render](https://render.com) and the frontend on [Vercel](https://vercel.com), both on free plans. The demo profile uses an in-memory database, so the sample data resets whenever the server restarts. Render's free plan sleeps after 15 minutes without traffic, so the first request after that takes about a minute.
+
+1. **Backend on Render:** choose **New → Blueprint** and pick this repository. Render reads `render.yaml`, builds `backend/HotelBookingApplication/Dockerfile` and generates a random `JWT_SECRET`. Leave `CORS_ALLOWED_ORIGINS` empty for now and copy the service URL, for example `https://luminous-haven-api.onrender.com`.
+2. **Frontend on Vercel:** import the repository, set **Root Directory** to `frontend/Hotel-booking-application`, and add the environment variable `VITE_API_BASE_URL` set to the Render URL. Deploy and copy the site URL.
+3. **Connect them:** in Render, set `CORS_ALLOWED_ORIGINS` to the Vercel URL (no trailing slash) and save. Render restarts the service.
+
 ## Tests
 
 ```bash
